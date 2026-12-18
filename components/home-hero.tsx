@@ -92,6 +92,8 @@ const privateSlides: HeroSlide[] = [
 
 const groupSlides: HeroSlide[] = [
   { src: "/images/hero/group-toast.webp", alt: "Friends clinking glasses of white wine outdoors" },
+  { src: "/images/hero/group-waterfall.webp", alt: "A beaVita group in front of a waterfall and an old water mill" },
+  { src: "/images/hero/group-prosecco-waterfall.webp", alt: "A beaVita group raising glasses of Prosecco beside a waterfall" },
 ];
 
 /** Two-panel split hero: full-bleed photo panels with title, description and
