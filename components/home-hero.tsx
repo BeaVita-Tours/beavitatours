@@ -91,7 +91,6 @@ const privateSlides: HeroSlide[] = [
 ];
 
 const groupSlides: HeroSlide[] = [
-  { src: "/images/group-tours.webp", alt: "A beaVita group smiling on a Dolomites day trip" },
   { src: "/images/hero/group-toast.webp", alt: "Friends clinking glasses of white wine outdoors" },
 ];
 

@@ -11,6 +11,7 @@ import type {
   RegiondoReview,
 } from "./schemas";
 import { slugForProductId, tourHref } from "./slugs";
+import { isWithdrawnImage } from "./withdrawn-images";
 import type {
   ConfirmedBooking,
   TourDetail,
@@ -52,7 +53,7 @@ function toDuration(value: number | null, type: string | null): TourDuration | n
  * 600×400 — see the image note in docs/regiondo-build-log.md.
  */
 function toImage(url: string | null, thumbnail: string | null, alt: string): TourImage | null {
-  if (!url) return null;
+  if (!url || isWithdrawnImage(url) || isWithdrawnImage(thumbnail)) return null;
   return { url, thumbnailUrl: thumbnail ?? url, alt };
 }
 
@@ -111,19 +112,21 @@ export function toTourDetail(raw: RegiondoProductDetail): TourDetail {
   const summary = toTourSummary(raw as unknown as RegiondoProductListItem);
   const title = summary.title;
 
-  const gallery = raw.image_sort_order.length
-    ? [...raw.image_sort_order]
-        .sort((a, b) => a.position - b.position)
-        .map((entry, index) => ({
-          url: entry.url,
-          thumbnailUrl: entry.thumbnail_url ?? entry.url,
-          alt: entry.label || `${title} — photo ${index + 1}`,
+  const gallery = (
+    raw.image_sort_order.length
+      ? [...raw.image_sort_order]
+          .sort((a, b) => a.position - b.position)
+          .map((entry, index) => ({
+            url: entry.url,
+            thumbnailUrl: entry.thumbnail_url ?? entry.url,
+            alt: entry.label || `${title} — photo ${index + 1}`,
+          }))
+      : raw.image_url.map((url, index) => ({
+          url,
+          thumbnailUrl: url,
+          alt: `${title} — photo ${index + 1}`,
         }))
-    : raw.image_url.map((url, index) => ({
-        url,
-        thumbnailUrl: url,
-        alt: `${title} — photo ${index + 1}`,
-      }));
+  ).filter((image) => !isWithdrawnImage(image.url) && !isWithdrawnImage(image.thumbnailUrl));
 
   return {
     ...summary,
